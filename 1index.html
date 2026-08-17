@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Monkey Theorem Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a1a, #1a0a2e, #0a1a2e);
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            color: #00ff88;
+            overflow-x: hidden;
+        }
+
+        /* Animated background stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .monkey-emoji {
+            font-size: 80px;
+            display: block;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0) rotate(-5deg); }
+            100% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00ff88, #00aaff, #ff00aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0 5px;
+            text-shadow: none;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        /* Target section */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #00aaff;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 255, 136, 0.4);
+            border-radius: 8px;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .preset-btn {
+            padding: 6px 12px;
+            background: rgba(0, 170, 255, 0.2);
+            border: 1px solid rgba(0, 170, 255, 0.5);
+            border-radius: 20px;
+            color: #00aaff;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(0, 170, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: #fff;
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 68, 68, 0.5);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ffaa00, #cc7700);
+            color: #000;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 170, 0, 0.5);
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .speed-control label {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 150px;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(0, 255, 136, 0.3);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #00ff88;
+            cursor: pointer;
+        }
+
+        /* Typewriter display */
+        .typewriter-display {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .typewriter-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .display-label {
+            font-size: 0.75em;
+            color: #555;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .current-text {
+            font-size: 1.3em;
+            letter-spacing: 3px;
+            min-height: 40px;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        .char-match {
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88;
+        }
+
+        .char-nomatch {
+            color: #ff4444;
+        }
+
+        .char-pending {
+            color: #555;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(0, 255, 136, 0.6);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00ff88, #00aaff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.7em;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+        }
+
+        .progress-bar-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00aaff);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Best attempt history */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #00ff88 transparent;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 5px;
+            border-left: 3px solid #00ff88;
+            font-size: 0.85em;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .history-chars {
+            color: #00ff88;
+            letter-spacing: 2px;
+        }
+
+        .history-info {
+            color: #555;
+            font-size: 0.85em;
+        }
+
+        /* Success animation */
+        .success-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-content {
+            text-align: center;
+            animation: successPop 0.5s ease;
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-content h2 {
+            font-size: 3em;
+            color: #00ff88;
+            text-shadow: 0 0 30px #00ff88;
+            margin: 20px 0;
+        }
+
+        .success-content p {
+            color: #aaa;
+            margin: 10px 0;
+        }
+
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Status indicator */
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: #555;
+            transition: background 0.3s;
+        }
+
+        .status-dot.running {
+            background: #00ff88;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            50% { box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
+        }
+
+        .status-dot.stopped {
+            background: #ff4444;
+        }
+
+        /* Probability info */
+        .prob-info {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            font-size: 0.85em;
+            color: #ffaa00;
+        }
+
+        /* Monkey animation on side */
+        .monkey-typing {
+            text-align: center;
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        /* Mode selector */
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            color: #777;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .mode-btn.active {
+            border-color: #00ff88;
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #333;
+            font-size: 0.8em;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .monkey-emoji { font-size: 60px; }
+            .stat-value { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Stars background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <canvas class="confetti" id="confettiCanvas"></canvas>
+        <div class="success-content">
+            <div style="font-size: 4em">🎉🐒🎉</div>
+            <h2>SUCCESS!</h2>
+            <p id="successMessage">The monkey found the target!</p>
+            <p id="successStats" style="color: #00ff88; margin: 15px 0;"></p>
+            <button class="btn btn-reset" onclick="closeSuccess()" style="margin-top: 20px;">
+                Try Again 🔄
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <span class="monkey-emoji">🐒</span>
+            <h1>Infinite Monkey Theorem</h1>
+            <p class="subtitle">
+                "A monkey hitting random keys will eventually type any given text"
+            </p>
+        </header>
+
+        <!-- Target Input -->
+        <div class="card">
+            <h2>🎯 Target Text</h2>
+            <div class="input-group">
+                <input type="text" id="targetInput" placeholder="Enter target text..." value="HAMLET" maxlength="20">
+            </div>
+            <div class="preset-buttons">
+                <span style="color: #555; font-size: 0.8em; align-self: center;">Presets:</span>
+                <button class="preset-btn" onclick="setPreset('HI')">HI</button>
+                <button class="preset-btn" onclick="setPreset('ABC')">ABC</button>
+                <button class="preset-btn" onclick="setPreset('HELLO')">HELLO</button>
+                <button class="preset-btn" onclick="setPreset('HAMLET')">HAMLET</button>
+                <button class="preset-btn" onclick="setPreset('TO BE')">TO BE</button>
+                <button class="preset-btn" onclick="setPreset('MONKEY')">MONKEY</button>
+            </div>
+
+            <!-- Mode selector -->
+            <div style="margin-top: 15px;">
+                <div style="color: #555; font-size: 0.8em; margin-bottom: 8px;">CHARACTER SET:</div>
+                <div class="mode-selector">
+                    <div class="mode-btn active" id="modeLetters" onclick="setMode('letters')">A-Z Only</div>
+                    <div class="mode-btn" id="modeAlphaNum" onclick="setMode('alphanum')">A-Z + 0-9</div>
+                    <div class="mode-btn" id="modeFull" onclick="setMode('full')">Full ASCII</div>
+                </div>
+            </div>
+
+            <div class="prob-info" id="probInfo">
+                📊 Probability: calculating...
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-start" id="startBtn" onclick="startSimulation()">▶ START</button>
+            <button class="btn btn-stop" id="stopBtn" onclick="stopSimulation()" disabled>⏹ STOP</button>
+            <button class="btn btn-reset" onclick="resetSimulation()">↺ RESET</button>
+        </div>
+
+        <div class="speed-control">
+            <label>Speed:</label>
+            <span style="color: #555; font-size: 0.8em;">Slow</span>
+            <input type="range" id="speedRange" min="1" max="1000" value="100">
+            <span style="color: #555; font-size: 0.8em;">Fast</span>
+            <span id="speedLabel" style="color: #00ff88; font-size: 0.85em; min-width: 80px;">100/sec</span>
+        </div>
+
+        <!-- Live Display -->
+        <div class="typewriter-display">
+            <div class="display-label">
+                <span class="status-dot" id="statusDot"></span>
+                Monkey's Typewriter — Live Output
+            </div>
+            <div class="monkey-typing" id="monkeyAnim">🐒 ⌨️</div>
+            <div class="current-text" id="currentText">
+                <span class="char-pending">_ _ _ _ _ _</span>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="card">
+            <h2>📈 Progress</h2>
+            <div class="progress-section">
+                <div class="progress-label">
+                    <span>Best Match: <strong id="bestMatchLabel" style="color: #00ff88;">0 / 0</strong></span>
+                    <span id="progressPercent" style="color: #00aaff;">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="statAttempts">0</div>
+                <div class="stat-label">Total Attempts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statChars">0</div>
+                <div class="stat-label">Chars Generated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statBest">0</div>
+                <div class="stat-label">Best Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statRate">0</div>
+                <div class="stat-label">Attempts/sec</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTime">0s</div>
+                <div class="stat-label">Time Elapsed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statProbability">0%</div>
+                <div class="stat-label">Match Probability</div>
+            </div>
+        </div>
+
+        <!-- Best Attempts History -->
+        <div class="card">
+            <h2>🏆 Best Attempts History</h2>
+            <div class="history-list" id="historyList">
+                <div style="color: #333; text-align: center; padding: 20px;">
+                    No attempts yet. Start the simulation!
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>♾️ Infinite Monkey Theorem Simulator | Built for Hackathon 2024 🐒</p>
+            <p style="margin-top: 5px; font-size: 0.9em;">
+                The theorem states: a monkey randomly pressing keys for an infinite amount of time
+                will almost surely type any given finite text, such as the complete works of Shakespeare.
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        //  State
+        // ============================================================
+        let isRunning = false;
+        let intervalId = null;
+        let batchIntervalId = null;
+        let startTime = null;
+        let timerIntervalId = null;
+
+        let totalAttempts = 0;
+        let totalChars = 0;
+        let bestStreak = 0;
+        let bestText = '';
+        let historyLog = [];
+
+        let target = 'HAMLET';
+        let charSet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        let currentMode = 'letters';
+
+        const charSets = {
+            letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ ',
+            alphanum: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ',
+            full: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*().,?'
+        };
+
+        // ============================================================
+        //  Init
+        // ============================================================
+        window.onload = function () {
+            generateStars();
+            updateProbInfo();
+            updateSpeedLabel();
+        };
+
+        // ============================================================
+        //  Stars
+        // ============================================================
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 3;
+                star.style.cssText = `
+                    width: ${size}px;
+                    height: ${size}px;
+                    top: ${Math.random() * 100}%;
+                    left: ${Math.random() * 100}%;
+                    animation-delay: ${Math.random() * 3}s;
+                    animation-duration: ${1.5 + Math.random() * 2}s;
+                `;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ============================================================
+        //  Mode / Preset
+        // ============================================================
+        function setMode(mode) {
+            currentMode = mode;
+            charSet = charSets[mode];
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active');
+            updateProbInfo();
+        }
+
+        function setPreset(text) {
+            document.getElementById('targetInput').value = text;
+            updateProbInfo();
+        }
+
+        // ============================================================
+        //  Probability
+        // ============================================================
+        function updateProbInfo() {
+            const t = document.getElementById('targetInput').value.toUpperCase() || 'HAMLET';
+            const len = t.length;
+            const cs = charSet.length;
+            const prob = Math.pow(1 / cs, len);
+            let probStr;
+            if (prob > 0.001) {
+                probStr = (prob * 100).toFixed(6) + '%';
+            } else {
+                const exp = Math.log10(prob);
+                probStr = `1 in 10^${Math.abs(exp.toFixed(1))}`;
+            }
+            document.getElementById('probInfo').innerHTML =
+                `📊 Charset size: <strong style="color:#00ff88">${cs}</strong> | ` +
+                `Target length: <strong style="color:#00ff88">${len}</strong> | ` +
+                `Probability per attempt: <strong style="color:#ffaa00">${probStr}</strong>`;
+        }
+
+        document.getElementById('targetInput').addEventListener('input', updateProbInfo);
+
+        // ============================================================
+        //  Speed
+        // ============================================================
+        document.getElementById('speedRange').addEventListener('input', function () {
+            updateSpeedLabel();
+            if (isRunning) {
+                stopIntervals();
+                startIntervals();
+            }
+        });
+
+        function updateSpeedLabel() {
+            const v = parseInt(document.getElementById('speedRange').value);
+            document.getElementById('speedLabel').textContent = v >= 1000 ? 'MAX' : v + '/sec';
+        }
+
+        function getSpeed() {
+            return parseInt(document.getElementById('speedRange').value);
+        }
+
+        // ============================================================
+        //  Simulation core
+        // ============================================================
+        function getTarget() {
+            const raw = document.getElementById('targetInput').value;
+            return currentMode === 'letters' ? raw.toUpperCase() : raw;
+        }
+
+        function randomChar() {
+            return charSet[Math.floor(Math.random() * charSet.length)];
+        }
+
+        function generateAttempt(len) {
+            let s = '';
+            for (let i = 0; i < len; i++) s += randomChar();
+            return s;
+        }
+
+        function countMatch(attempt, tgt) {
+            let count = 0;
+            for (let i = 0; i < tgt.length; i++) {
+                if (attempt[i] === tgt[i]) count++;
+            }
+            return count;
+        }
+
+        // ============================================================
+        //  Start / Stop / Reset
+        // ============================================================
+        function startSimulation() {
+            target = getTarget();
+            if (!target) return alert('Please enter a target text!');
+
+            isRunning = true;
+            if (!startTime) startTime = Date.now();
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('statusDot').className = 'status-dot running';
+
+            startIntervals();
+            startTimer();
+        }
+
+        function stopSimulation() {
+            isRunning = false;
+            stopIntervals();
+            clearInterval(timerIntervalId);
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('statusDot').className = 'status-dot stopped';
+        }
+
+        function resetSimulation() {
+            stopSimulation();
+            totalAttempts = 0;
+            totalChars = 0;
+            bestStreak = 0;
+            bestText = '';
+            historyLog = [];
+            startTime = null;
+
+            document.getElementById('statusDot').className = 'status-dot';
+            document.getElementById('currentText').innerHTML = '<span class="char-pending">_ _ _ _ _ _</span>';
+            document.getElementById('monkeyAnim').textContent = '🐒 ⌨️';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressPercent').textContent = '0%';
+            document.getElementById('bestMatchLabel').textContent = '0 / 0';
+
+            document.getElementById('statAttempts').textContent = '0';
+            document.getElementById('statChars').textContent = '0';
+            document.getElementById('statBest').textContent = '0';
+            document.getElementById('statRate').textContent = '0';
+            document.getElementById('statTime').textContent = '0s';
+            document.getElementById('statProbability').textContent = '0%';
+
+            document.getElementById('historyList').innerHTML =
+                '<div style="color:#333;text-align:center;padding:20px;">No attempts yet. Start the simulation!</div>';
+        }
+
+        function startIntervals() {
+            const speed = getSpeed();
+            const batchSize = Math.max(1, Math.floor(speed / 60));
+            const intervalMs = Math.max(1, Math.floor(1000 / (speed / batchSize)));
+
+            batchIntervalId = setInterval(() => {
+                if (!isRunning) return;
+                runBatch(batchSize);
+            }, intervalMs);
+        }
+
+        function stopIntervals() {
+            clearInterval(batchIntervalId);
+            clearInterval(intervalId);
+        }
+
+        function startTimer() {
+            timerIntervalId = setInterval(() => {
+                if (!startTime) return;
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('statTime').textContent =
+                    elapsed >= 60 ? Math.floor(elapsed / 60) + 'm ' + (elapsed % 60) + 's' : elapsed + 's';
+
+                const rate = startTime ? Math.round(totalAttempts / ((Date.now() - startTime) / 1000)) : 0;
+                document.getElementById('statRate').textContent = formatNumber(rate);
+            }, 500);
+        }
+
+        // ============================================================
+        //  Batch processing
+        // ============================================================
+        let lastDisplayUpdate = 0;
+
+        function runBatch(batchSize) {
+            let batchBest = 0;
+            let batchBestText = '';
+
+            for (let i = 0; i < batchSize; i++) {
+                const attempt = generateAttempt(target.length);
+                const match = countMatch(attempt, target);
+                totalAttempts++;
+                totalChars += target.length;
+
+                if (match > batchBest) {
+                    batchBest = match;
+                    batchBestText = attempt;
+                }
+
+                if (match === target.length) {
+                    // SUCCESS
+                    stopSimulation();
+                    showSuccess(attempt);
+                    return;
+                }
+            }
+
+            // Update display every ~100ms
+            const now = Date.now();
+            if (now - lastDisplayUpdate > 80) {
+                lastDisplayUpdate = now;
+                updateDisplay(batchBestText, batchBest);
+            }
+
+            if (batchBest > bestStreak) {
+                bestStreak = batchBest;
+                bestText = batchBestText;
+                addHistory(batchBestText, batchBest);
+                updateDisplay(batchBestText, batchBest);
+            }
+
+            updateStats();
+        }
+
+        // ============================================================
+        //  UI Updates
+        // ============================================================
+        function updateDisplay(attempt, matchCount) {
+            if (!attempt) return;
+            let html = '';
+            for (let i = 0; i < attempt.length; i++) {
+                if (attempt[i] === target[i]) {
+                    html += `<span class="char-match">${attempt[i]}</span>`;
+                } else {
+                    html += `<span class="char-nomatch">${attempt[i]}</span>`;
+                }
+            }
+            document.getElementById('currentText').innerHTML = html;
+
+            const pct = target.length > 0 ? (matchCount / target.length) * 100 : 0;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressPercent').textContent = pct.toFixed(1) + '%';
+            document.getElementById('bestMatchLabel').textContent = `${matchCount} / ${target.length}`;
+            document.getElementById('statBest').textContent = bestStreak;
+            document.getElementById('statProbability').textContent = pct.toFixed(1) + '%';
+
+            // Monkey animation
+            const monkeys = ['🐒 ⌨️', '🐒⌨️ ', ' 🐒⌨️', '🐒 💻'];
+            document.getElementById('monkeyAnim').textContent = monkeys[Math.floor(Date.now() / 200) % monkeys.length];
+        }
+
+        function updateStats() {
+            document.getElementById('statAttempts').textContent = formatNumber(totalAttempts);
+            document.getElementById('statChars').textContent = formatNumber(totalChars);
+        }
+
+        function addHistory(text, match) {
+            historyLog.unshift({ text, match, attempts: totalAttempts });
+            if (historyLog.length > 20) historyLog.pop();
+
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+            historyLog.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <span class="history-chars">${item.text}</span>
+                    <span class="history-info">${item.match}/${target.length} match | attempt #${formatNumber(item.attempts)}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        //  Success
+        // ============================================================
+        function showSuccess(text) {
+            const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+            document.getElementById('successMessage').textContent =
+                `"${text}" — matched after ${formatNumber(totalAttempts)} attempts!`;
+            document.getElementById('successStats').textContent =
+                `⏱ Time: ${elapsed}s | 🎯 Chars: ${formatNumber(totalChars)} | 🐒 Speed: ${formatNumber(Math.round(totalAttempts / elapsed))}/sec`;
+
+            document.getElementById('successOverlay').classList.add('show');
+            startConfetti();
+        }
+
+        function closeSuccess() {
+            document.getElementById('successOverlay').classList.remove('show');
+            stopConfetti();
+            resetSimulation();
+        }
+
+        // ============================================================
+        //  Confetti
+        // ============================================================
+        let confettiInterval = null;
+        let confettiParticles = [];
+
+        function startConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            confettiParticles = [];
+
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 5,
+                    h: Math.random() * 6 + 3,
+                    color: `hsl(${Math.random() * 360}, 100%, 60%)`,
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 4 - 2
+                });
+            }
+
+            confettiInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                    p.y += p.speed;
+                    p.angle += p.spin;
+                    if (p.y > canvas.height) {
+                        p.y = -p.h;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+            }, 16);
+        }
+
+        function stopConfetti() {
+            clearInterval(confettiInterval);
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // ============================================================
+        //  Utility
+        // ============================================================
+        function formatNumber(n) {
+            if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+            return n.toString();
+        }
+    </script>
+</body>
+</html>
