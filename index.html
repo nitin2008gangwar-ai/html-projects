@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐠 Digital Aquarium - Digital Pet</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #000;
+        }
+
+        /* ===== AQUARIUM CONTAINER ===== */
+        .aquarium {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(180deg, 
+                #006994 0%, 
+                #004e71 20%, 
+                #003554 40%, 
+                #002a42 60%, 
+                #001f33 80%, 
+                #001525 100%);
+            overflow: hidden;
+        }
+
+        /* ===== LIGHT RAYS ===== */
+        .light-rays {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .ray {
+            position: absolute;
+            top: -10%;
+            width: 80px;
+            height: 120%;
+            background: linear-gradient(180deg, 
+                rgba(255, 255, 200, 0.15) 0%, 
+                rgba(255, 255, 200, 0) 100%);
+            transform: rotate(15deg);
+            animation: rayMove 8s ease-in-out infinite;
+        }
+
+        .ray:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .ray:nth-child(2) { left: 25%; animation-delay: 2s; width: 60px; }
+        .ray:nth-child(3) { left: 45%; animation-delay: 4s; width: 100px; }
+        .ray:nth-child(4) { left: 65%; animation-delay: 1s; width: 50px; }
+        .ray:nth-child(5) { left: 80%; animation-delay: 3s; width: 70px; }
+
+        @keyframes rayMove {
+            0%, 100% { opacity: 0.3; transform: rotate(12deg); }
+            50% { opacity: 0.6; transform: rotate(18deg); }
+        }
+
+        /* ===== BUBBLES ===== */
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: radial-gradient(circle at 30% 30%, 
+                rgba(255, 255, 255, 0.4), 
+                rgba(255, 255, 255, 0.1));
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: bubbleRise linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes bubbleRise {
+            0% {
+                transform: translateX(0) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateX(20px) scale(1.1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(-10px) scale(0.8);
+                opacity: 0;
+                bottom: 110%;
+            }
+        }
+
+        /* ===== FISH ===== */
+        .fish {
+            position: absolute;
+            cursor: pointer;
+            z-index: 5;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+        }
+
+        .fish:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 20px rgba(255,255,100,0.5));
+        }
+
+        .fish-body {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* ===== SEAWEED ===== */
+        .seaweed-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 3;
+        }
+
+        .seaweed {
+            position: absolute;
+            bottom: 30px;
+            width: 20px;
+            background: linear-gradient(to top, #0a5e2a, #0d8b3e);
+            border-radius: 50% 50% 0 0;
+            transform-origin: bottom center;
+            animation: seaweedSway 3s ease-in-out infinite;
+        }
+
+        @keyframes seaweedSway {
+            0%, 100% { transform: rotate(-5deg) scaleY(1); }
+            50% { transform: rotate(5deg) scaleY(1.05); }
+        }
+
+        /* ===== SAND / OCEAN FLOOR ===== */
+        .ocean-floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(180deg, 
+                #c2956a 0%, 
+                #a67c52 30%, 
+                #8b6340 100%);
+            z-index: 3;
+            border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+        }
+
+        .ocean-floor::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255,255,255,0.1) 50%, 
+                transparent 100%);
+        }
+
+        /* ===== ROCKS & DECORATIONS ===== */
+        .rock {
+            position: absolute;
+            bottom: 40px;
+            border-radius: 50% 50% 50% 50%;
+            z-index: 4;
+        }
+
+        .coral {
+            position: absolute;
+            bottom: 45px;
+            z-index: 4;
+        }
+
+        /* ===== TREASURE CHEST ===== */
+        .treasure {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            z-index: 4;
+            cursor: pointer;
+            animation: treasureGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes treasureGlow {
+            0%, 100% { filter: drop-shadow(0 0 5px gold); }
+            50% { filter: drop-shadow(0 0 20px gold); }
+        }
+
+        /* ===== CONTROL PANEL ===== */
+        .control-panel {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 30, 60, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            z-index: 100;
+            color: white;
+            min-width: 280px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .control-panel h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            color: #64d8ff;
+            text-shadow: 0 0 10px rgba(100, 216, 255, 0.5);
+        }
+
+        .pet-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #88ccff;
+            margin-bottom: 5px;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background-color 0.5s ease;
+        }
+
+        .stat-fill.hunger { background: linear-gradient(90deg, #ff6b35, #ffa500); }
+        .stat-fill.happiness { background: linear-gradient(90deg, #ff69b4, #ff1493); }
+        .stat-fill.energy { background: linear-gradient(90deg, #32cd32, #00ff00); }
+        .stat-fill.health { background: linear-gradient(90deg, #4169e1, #00bfff); }
+
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 10px 8px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-feed {
+            background: linear-gradient(135deg, #ff8c00, #ff6b00);
+            color: white;
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+        }
+
+        .btn-sleep {
+            background: linear-gradient(135deg, #7b68ee, #6a5acd);
+            color: white;
+        }
+
+        .btn-heal {
+            background: linear-gradient(135deg, #20b2aa, #008b8b);
+            color: white;
+        }
+
+        .btn-add-fish {
+            background: linear-gradient(135deg, #32cd32, #228b22);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-clean {
+            background: linear-gradient(135deg, #4169e1, #0000cd);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        /* ===== PET NAME ===== */
+        .pet-name-section {
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .pet-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .pet-mood {
+            font-size: 0.9em;
+            color: #aaddff;
+            margin-top: 3px;
+        }
+
+        .pet-level {
+            font-size: 0.8em;
+            color: #88ff88;
+            margin-top: 2px;
+        }
+
+        /* ===== FOOD ANIMATION ===== */
+        .food-particle {
+            position: absolute;
+            font-size: 16px;
+            z-index: 10;
+            animation: foodFall 3s ease-in forwards;
+            pointer-events: none;
+        }
+
+        @keyframes foodFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(300px) rotate(360deg); }
+        }
+
+        /* ===== HEART ANIMATION ===== */
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            z-index: 10;
+            animation: heartFloat 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes heartFloat {
+            0% { opacity: 1; transform: translateY(0) scale(0.5); }
+            50% { opacity: 1; transform: translateY(-40px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-80px) scale(0.8); }
+        }
+
+        /* ===== ZZZ ANIMATION ===== */
+        .zzz {
+            position: absolute;
+            font-size: 20px;
+            color: #aaddff;
+            z-index: 10;
+            animation: zzzFloat 2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes zzzFloat {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+            100% { opacity: 0; transform: translate(30px, -60px) scale(1.5); }
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 40, 80, 0.95);
+            border: 2px solid #64d8ff;
+            border-radius: 20px;
+            padding: 25px 40px;
+            color: white;
+            font-size: 1.2em;
+            z-index: 200;
+            text-align: center;
+            animation: notifPop 0.5s ease;
+            box-shadow: 0 0 50px rgba(100, 216, 255, 0.3);
+        }
+
+        @keyframes notifPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            70% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* ===== WATER SURFACE ===== */
+        .water-surface {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(180deg, 
+                rgba(135, 206, 250, 0.6), 
+                rgba(100, 200, 255, 0.2));
+            z-index: 10;
+            animation: waterWave 3s ease-in-out infinite;
+        }
+
+        @keyframes waterWave {
+            0%, 100% { height: 8px; }
+            50% { height: 12px; }
+        }
+
+        /* ===== SPARKLE ON CLICK ===== */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 15;
+            font-size: 20px;
+            animation: sparkleFade 0.8s ease-out forwards;
+        }
+
+        @keyframes sparkleFade {
+            0% { opacity: 1; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.5) rotate(180deg); }
+            100% { opacity: 0; transform: scale(0.5) rotate(360deg); }
+        }
+
+        /* ===== FISH COUNTER ===== */
+        .fish-counter {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 30, 60, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px 20px;
+            color: white;
+            z-index: 100;
+            font-size: 0.9em;
+        }
+
+        .fish-counter h3 {
+            color: #64d8ff;
+            margin-bottom: 8px;
+        }
+
+        .fish-list {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(100,200,255,0.3) transparent;
+        }
+
+        .fish-list-item {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .fish-list-item:hover {
+            color: #ffd700;
+        }
+
+        .fish-list-item.active {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* ===== TOGGLE PANEL ===== */
+        .toggle-panel {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 30, 60, 0.85);
+            border: 1px solid rgba(100, 200, 255, 0.3);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            font-size: 1.5em;
+            color: #64d8ff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .control-panel {
+                min-width: 240px;
+                padding: 15px;
+                top: 10px;
+                right: 10px;
+            }
+
+            .control-panel h2 {
+                font-size: 1.1em;
+            }
+
+            .fish-counter {
+                top: auto;
+                bottom: 15px;
+                left: 10px;
+                font-size: 0.8em;
+            }
+        }
+
+        /* ===== PARTICLE EFFECTS ===== */
+        .water-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            z-index: 1;
+            animation: particleDrift 10s linear infinite;
+        }
+
+        @keyframes particleDrift {
+            0% { transform: translate(0, 0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translate(100px, -200px); opacity: 0; }
+        }
+
+        /* ===== DAY/NIGHT CYCLE ===== */
+        .aquarium.night {
+            background: linear-gradient(180deg, 
+                #001122 0%, 
+                #001a33 20%, 
+                #002244 40%, 
+                #001a33 60%, 
+                #001122 80%, 
+                #000a15 100%);
+        }
+
+        .day-night-indicator {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            z-index: 20;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .day-night-indicator:hover {
+            transform: translateX(-50%) scale(1.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AQUARIUM -->
+    <div class="aquarium" id="aquarium">
+
+        <!-- Water Surface -->
+        <div class="water-surface"></div>
+
+        <!-- Light Rays -->
+        <div class="light-rays">
+            <div class="ray"></div>
+            <div class="ray"></div>
+            <div class="ray"></div>
+            <div class="ray"></div>
+            <div class="ray"></div>
+        </div>
+
+        <!-- Day/Night Toggle -->
+        <div class="day-night-indicator" id="dayNight" onclick="toggleDayNight()">☀️</div>
+
+        <!-- Ocean Floor -->
+        <div class="ocean-floor"></div>
+
+        <!-- Treasure Chest -->
+        <div class="treasure" id="treasure" onclick="clickTreasure()">🧰</div>
+    </div>
+
+    <!-- Fish Counter Panel -->
+    <div class="fish-counter" id="fishCounter">
+        <h3>🐠 My Fish Tank</h3>
+        <div>Fish Count: <span id="fishCount">0</span></div>
+        <div>Coins: <span id="coins">100</span> 🪙</div>
+        <div class="fish-list" id="fishList"></div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="control-panel" id="controlPanel">
+        <h2>🐠 Digital Aquarium</h2>
+
+        <div class="pet-name-section">
+            <div class="pet-name" id="petName">No Fish Selected</div>
+            <div class="pet-mood" id="petMood">Add a fish to get started!</div>
+            <div class="pet-level" id="petLevel"></div>
+        </div>
+
+        <div class="pet-stats">
+            <div class="stat">
+                <div class="stat-label">🍕 Hunger</div>
+                <div class="stat-value" id="hungerVal">0%</div>
+                <div class="stat-bar">
+                    <div class="stat-fill hunger" id="hungerBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">😊 Happiness</div>
+                <div class="stat-value" id="happyVal">0%</div>
+                <div class="stat-bar">
+                    <div class="stat-fill happiness" id="happyBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">⚡ Energy</div>
+                <div class="stat-value" id="energyVal">0%</div>
+                <div class="stat-bar">
+                    <div class="stat-fill energy" id="energyBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">❤️ Health</div>
+                <div class="stat-value" id="healthVal">0%</div>
+                <div class="stat-bar">
+                    <div class="stat-fill health" id="healthBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-feed" onclick="feedFish()">🍕 Feed</button>
+            <button class="btn btn-play" onclick="playWithFish()">🎾 Play</button>
+            <button class="btn btn-sleep" onclick="sleepFish()">😴 Sleep</button>
+            <button class="btn btn-heal" onclick="healFish()">💊 Heal</button>
+            <button class="btn btn-add-fish" onclick="addNewFish()">➕ Add New Fish (20 🪙)</button>
+            <button class="btn btn-clean" onclick="cleanTank()">🧹 Clean Tank (10 🪙)</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== GAME STATE =====
+        let fishes = [];
+        let selectedFishIndex = -1;
+        let coins = 100;
+        let isNight = false;
+        let gameTime = 0;
+
+        // Fish types with emojis
+        const fishTypes = [
+            { emoji: '🐠', name: 'Tropical Fish', speed: 2 },
+            { emoji: '🐡', name: 'Blowfish', speed: 1.5 },
+            { emoji: '🐟', name: 'Blue Fish', speed: 2.5 },
+            { emoji: '🦈', name: 'Baby Shark', speed: 3 },
+            { emoji: '🐙', name: 'Octopus', speed: 1 },
+            { emoji: '🦀', name: 'Crab', speed: 0.8 },
+            { emoji: '🐢', name: 'Sea Turtle', speed: 1.2 },
+            { emoji: '🦑', name: 'Squid', speed: 2.2 },
+            { emoji: '🐳', name: 'Baby Whale', speed: 1.8 },
+            { emoji: '🦐', name: 'Shrimp', speed: 1.5 },
+            { emoji: '🐬', name: 'Dolphin', speed: 3.5 },
+            { emoji: '🦞', name: 'Lobster', speed: 0.9 }
+        ];
+
+        const fishNames = [
+            'Nemo', 'Dory', 'Bubbles', 'Splash', 'Finn', 'Coral',
+            'Pearl', 'Goldie', 'Neptune', 'Marina', 'Aqua', 'Shimmer',
+            'Glimmer', 'Tide', 'Wave', 'Ripple', 'Flash', 'Spark',
+            'Sunny', 'Misty', 'Storm', 'Reef', 'Sandy', 'Shelly'
+        ];
+
+        // ===== FISH CLASS =====
+        class Fish {
+            constructor(type, name) {
+                this.type = type;
+                this.name = name;
+                this.hunger = 80;
+                this.happiness = 80;
+                this.energy = 100;
+                this.health = 100;
+                this.level = 1;
+                this.xp = 0;
+                this.x = Math.random() * (window.innerWidth - 100) + 50;
+                this.y = Math.random() * (window.innerHeight - 200) + 50;
+                this.dirX = (Math.random() - 0.5) * type.speed;
+                this.dirY = (Math.random() - 0.5) * type.speed;
+                this.element = null;
+                this.isSleeping = false;
+                this.createElement();
+            }
+
+            createElement() {
+                const el = document.createElement('div');
+                el.className = 'fish';
+                el.style.fontSize = `${30 + this.level * 3}px`;
+                el.innerHTML = this.type.emoji;
+                el.style.left = this.x + 'px';
+                el.style.top = this.y + 'px';
+
+                const index = fishes.length;
+                el.onclick = (e) => {
+                    e.stopPropagation();
+                    selectFish(index);
+                    createSparkle(e.clientX, e.clientY);
+                };
+
+                document.getElementById('aquarium').appendChild(el);
+                this.element = el;
+            }
+
+            update() {
+                if (this.isSleeping) return;
+
+                // Movement
+                this.x += this.dirX;
+                this.y += this.dirY;
+
+                // Boundaries
+                const maxX = window.innerWidth - 60;
+                const maxY = window.innerHeight - 120;
+                const minY = 30;
+
+                if (this.x <= 10 || this.x >= maxX) {
+                    this.dirX *= -1;
+                    this.x = Math.max(10, Math.min(maxX, this.x));
+                }
+                if (this.y <= minY || this.y >= maxY) {
+                    this.dirY *= -1;
+                    this.y = Math.max(minY, Math.min(maxY, this.y));
+                }
+
+                // Random direction changes
+                if (Math.random() < 0.02) {
+                    this.dirX += (Math.random() - 0.5) * 0.5;
+                    this.dirY += (Math.random() - 0.5) * 0.3;
+
+                    // Limit speed
+                    const maxSpeed = this.type.speed;
+                    this.dirX = Math.max(-maxSpeed, Math.min(maxSpeed, this.dirX));
+                    this.dirY = Math.max(-maxSpeed * 0.7, Math.min(maxSpeed * 0.7, this.dirY));
+                }
+
+                // Update element position
+                this.element.style.left = this.x + 'px';
+                this.element.style.top = this.y + 'px';
+
+                // Flip fish based on direction
+                if (this.dirX < 0) {
+                    this.element.style.transform = 'scaleX(-1)';
+                } else {
+                    this.element.style.transform = 'scaleX(1)';
+                }
+
+                // Update size based on level
+                this.element.style.fontSize = `${30 + this.level * 3}px`;
+            }
+
+            getMood() {
+                const avg = (this.hunger + this.happiness + this.energy + this.health) / 4;
+                if (avg >= 80) return '😄 Thriving!';
+                if (avg >= 60) return '🙂 Content';
+                if (avg >= 40) return '😐 Okay';
+                if (avg >= 20) return '😟 Unhappy';
+                return '😢 Critical!';
+            }
+        }
+
+        // ===== INITIALIZE =====
+        function init() {
+            createBubbles();
+            createSeaweed();
+            createRocks();
+            createWaterParticles();
+
+            // Game loop
+            setInterval(gameLoop, 16);
+
+            // Stats decay
+            setInterval(decayStats, 3000);
+
+            // Auto-earn coins
+            setInterval(() => {
+                coins += fishes.length;
+                updateCoins();
+            }, 10000);
+
+            // Click on aquarium to create ripple
+            document.getElementById('aquarium').addEventListener('click', (e) => {
+                createSparkle(e.clientX, e.clientY);
+            });
+        }
+
+        // ===== GAME LOOP =====
+        function gameLoop() {
+            gameTime++;
+            fishes.forEach(fish => fish.update());
+
+            if (selectedFishIndex >= 0 && selectedFishIndex < fishes.length) {
+                updateUI();
+            }
+        }
+
+        // ===== STATS DECAY =====
+        function decayStats() {
+            fishes.forEach(fish => {
+                if (!fish.isSleeping) {
+                    fish.hunger = Math.max(0, fish.hunger - 1.5);
+                    fish.happiness = Math.max(0, fish.happiness - 1);
+                    fish.energy = Math.max(0, fish.energy - 0.8);
+
+                    if (fish.hunger < 20 || fish.happiness < 20) {
+                        fish.health = Math.max(0, fish.health - 1);
+                    }
+                } else {
+                    fish.energy = Math.min(100, fish.energy + 3);
+                    if (fish.energy >= 100) {
+                        fish.isSleeping = false;
+                        fish.element.style.opacity = '1';
+                    }
+                }
+
+                // XP gain
+                const avg = (fish.hunger + fish.happiness + fish.energy + fish.health) / 4;
+                if (avg > 50) {
+                    fish.xp += 1;
+                    if (fish.xp >= fish.level * 20) {
+                        fish.level++;
+                        fish.xp = 0;
+                        showNotification(`🎉 ${fish.name} leveled up to Level ${fish.level}!`);
+                    }
+                }
+            });
+        }
+
+        // ===== ADD NEW FISH =====
+        function addNewFish() {
+            if (coins < 20) {
+                showNotification('❌ Not enough coins! You need 20 🪙');
+                return;
+            }
+
+            if (fishes.length >= 15) {
+                showNotification('🐠 Tank is full! Maximum 15 fish.');
+                return;
+            }
+
+            coins -= 20;
+            updateCoins();
+
+            const type = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+            const name = fishNames[Math.floor(Math.random() * fishNames.length)] +
+                         (fishes.length > 0 ? ' ' + (fishes.length + 1) : '');
+
+            const fish = new Fish(type, name);
+            fishes.push(fish);
+            selectedFishIndex = fishes.length - 1;
+
+            updateFishList();
+            updateUI();
+            showNotification(`🎉 Welcome ${name} the ${type.name}!`);
+        }
+
+        // ===== SELECT FISH =====
+        function selectFish(index) {
+            selectedFishIndex = index;
+            updateUI();
+            updateFishList();
+
+            // Highlight effect
+            const fish = fishes[index];
+            createHearts(fish.x + 20, fish.y);
+        }
+
+        // ===== ACTIONS =====
+        function feedFish() {
+            if (selectedFishIndex < 0) {
+                showNotification('🐠 Select a fish first!');
+                return;
+            }
+            const fish = fishes[selectedFishIndex];
+            fish.hunger = Math.min(100, fish.hunger + 25);
+            fish.health = Math.min(100, fish.health + 5);
+
+            // Drop food particles
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createFoodParticle(fish.x + Math.random() * 40, fish.y - 50);
+                }, i * 200);
+            }
+            updateUI();
+        }
+
+        function playWithFish() {
+            if (selectedFishIndex < 0) {
+                showNotification('🐠 Select a fish first!');
+                return;
+            }
+            const fish = fishes[selectedFishIndex];
+
+            if (fish.energy < 10) {
+                showNotification('😴 Too tired to play! Let them sleep.');
+                return;
+            }
+
+            fish.happiness = Math.min(100, fish.happiness + 20);
+            fish.energy = Math.max(0, fish.energy - 15);
+            fish.hunger = Math.max(0, fish.hunger - 5);
+
+            // Speed boost
+            fish.dirX *= 2.5;
+            fish.dirY *= 2.5;
+            setTimeout(() => {
+                fish.dirX /= 2.5;
+                fish.dirY /= 2.5;
+            }, 2000);
+
+            createHearts(fish.x, fish.y);
+            updateUI();
+        }
+
+        function sleepFish() {
+            if (selectedFishIndex < 0) {
+                showNotification('🐠 Select a fish first!');
+                return;
+            }
+            const fish = fishes[selectedFishIndex];
+            fish.isSleeping = true;
+            fish.element.style.opacity = '0.5';
+
+            // ZZZ effect
+            let zzzCount = 0;
+            const zzzInterval = setInterval(() => {
+                if (zzzCount >= 5 || !fish.isSleeping) {
+                    clearInterval(zzzInterval);
+                    return;
+                }
+                createZzz(fish.x + 20, fish.y);
+                zzzCount++;
+            }, 800);
+
+            updateUI();
+        }
+
+        function healFish() {
+            if (selectedFishIndex < 0) {
+                showNotification('🐠 Select a fish first!');
+                return;
+            }
+            if (coins < 15) {
+                showNotification('❌ Need 15 🪙 for medicine!');
+                return;
+            }
+
+            coins -= 15;
+            updateCoins();
+
+            const fish = fishes[selectedFishIndex];
+            fish.health = Math.min(100, fish.health + 40);
+            fish.hunger = Math.min(100, fish.hunger + 10);
+
+            showNotification(`💊 ${fish.name} feels much better!`);
+            updateUI();
+        }
+
+        function cleanTank() {
+            if (coins < 10) {
+                showNotification('❌ Need 10 🪙 to clean!');
+                return;
+            }
+
+            coins -= 10;
+            updateCoins();
+
+            fishes.forEach(fish => {
+                fish.happiness = Math.min(100, fish.happiness + 10);
+                fish.health = Math.min(100, fish.health + 10);
+            });
+
+            // Visual effect - flash bubbles
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createSingleBubble(
+                        Math.random() * window.innerWidth,
+                        window.innerHeight
+                    );
+                }, i * 100);
+            }
+
+            showNotification('🧹 Tank is sparkling clean!');
+        }
+
+        function clickTreasure() {
+            const bonus = Math.floor(Math.random() * 15) + 5;
+            coins += bonus;
+            updateCoins();
+            showNotification(`🧰 Found ${bonus} 🪙 in the treasure!`);
+
+            // Move treasure
+            const treasure = document.getElementById('treasure');
+            treasure.style.left = (Math.random() * 60 + 20) + '%';
+        }
+
+        // ===== UI UPDATES =====
+        function updateUI() {
+            if (selectedFishIndex < 0 || selectedFishIndex >= fishes.length) return;
+
+            const fish = fishes[selectedFishIndex];
+
+            document.getElementById('petName').textContent = `${fish.type.emoji} ${fish.name}`;
+            document.getElementById('petMood').textContent = fish.getMood();
+            document.getElementById('petLevel').textContent = `⭐ Level ${fish.level} | XP: ${fish.xp}/${fish.level * 20}`;
+
+            // Update stat bars
+            updateStat('hunger', fish.hunger);
+            updateStat('happy', fish.happiness);
+            updateStat('energy', fish.energy);
+            updateStat('health', fish.health);
+        }
+
+        function updateStat(name, value) {
+            const val = Math.round(value);
+            document.getElementById(name + 'Val').textContent = val + '%';
+            const bar = document.getElementById(name + 'Bar');
+            bar.style.width = val + '%';
+
+            // Color warning
+            if (val < 25) {
+                bar.style.filter = 'hue-rotate(-30deg) brightness(1.5)';
+            } else {
+                bar.style.filter = 'none';
+            }
+        }
+
+        function updateCoins() {
+            document.getElementById('coins').textContent = coins;
+        }
+
+        function updateFishList() {
+            document.getElementById('fishCount').textContent = fishes.length;
+            const list = document.getElementById('fishList');
+            list.innerHTML = '';
+
+            fishes.forEach((fish, i) => {
+                const item = document.createElement('div');
+                item.className = 'fish-list-item' + (i === selectedFishIndex ? ' active' : '');
+                item.textContent = `${fish.type.emoji} ${fish.name} (Lv.${fish.level})`;
+                item.onclick = () => selectFish(i);
+                list.appendChild(item);
+            });
+        }
+
+        // ===== VISUAL EFFECTS =====
+        function createBubbles() {
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createSingleBubble(
+                        Math.random() * window.innerWidth,
+                        window.innerHeight
+                    );
+                }, i * 500);
+            }
+
+            // Continuous bubbles
+            setInterval(() => {
+                createSingleBubble(
+                    Math.random() * window.innerWidth,
+                    window.innerHeight
+                );
+            }, 1500);
+        }
+
+        function createSingleBubble(x) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 15 + 5;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = x + 'px';
+            bubble.style.animationDuration = (Math.random() * 5 + 4) + 's';
+            document.getElementById('aquarium').appendChild(bubble);
+
+            setTimeout(() => bubble.remove(), 9000);
+        }
+
+        function createSeaweed() {
+            const aquarium = document.getElementById('aquarium');
+            const positions = [5, 12, 22, 35, 55, 68, 78, 88, 95];
+
+            positions.forEach(pos => {
+                const seaweed = document.createElement('div');
+                seaweed.className = 'seaweed';
+                seaweed.style.left = pos + '%';
+                const height = Math.random() * 100 + 80;
+                seaweed.style.height = height + 'px';
+                seaweed.style.animationDelay = (Math.random() * 2) + 's';
+                seaweed.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                seaweed.style.opacity = 0.7 + Math.random() * 0.3;
+
+                // Different green shades
+                const hue = 120 + Math.random() * 30;
+                seaweed.style.background = `linear-gradient(to top, 
+                    hsl(${hue}, 60%, 20%), 
+                    hsl(${hue}, 70%, 35%))`;
+
+                aquarium.appendChild(seaweed);
+            });
+        }
+
+        function createRocks() {
+            const aquarium = document.getElementById('aquarium');
+            const rockPositions = [
+                { left: '8%', size: 50, color: '#555' },
+                { left: '20%', size: 35, color: '#666' },
+                { left: '70%', size: 45, color: '#5a5a5a' },
+                { left: '85%', size: 55, color: '#4a4a4a' },
+                { left: '40%', size: 30, color: '#606060' },
+            ];
+
+            rockPositions.forEach(r => {
+                const rock = document.createElement('div');
+                rock.className = 'rock';
+                rock.style.left = r.left;
+                rock.style.width = r.size + 'px';
+                rock.style.height = r.size * 0.7 + 'px';
+                rock.style.background = `radial-gradient(circle at 35% 35%, ${r.color}, #333)`;
+                aquarium.appendChild(rock);
+            });
+
+            // Coral decorations
+            const corals = ['🪸', '🌊', '🐚'];
+            const coralPositions = [15, 30, 60, 75, 90];
+
+            coralPositions.forEach(pos => {
+                const coral = document.createElement('div');
+                coral.className = 'coral';
+                coral.style.left = pos + '%';
+                coral.style.fontSize = (Math.random() * 15 + 20) + 'px';
+                coral.innerHTML = corals[Math.floor(Math.random() * corals.length)];
+                aquarium.appendChild(coral);
+            });
+        }
+
+        function createWaterParticles() {
+            const aquarium = document.getElementById('aquarium');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'water-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                aquarium.appendChild(particle);
+            }
+        }
+
+        function createFoodParticle(x, y) {
+            const foods = ['🍕', '🍪', '🌾', '🦠', '🫧'];
+            const food = document.createElement('div');
+            food.className = 'food-particle';
+            food.style.left = x + 'px';
+            food.style.top = y + 'px';
+            food.textContent = foods[Math.floor(Math.random() * foods.length)];
+            document.getElementById('aquarium').appendChild(food);
+            setTimeout(() => food.remove(), 3000);
+        }
+
+        function createHearts(x, y) {
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.style.left = (x + Math.random() * 40 - 20) + 'px';
+                    heart.style.top = (y + Math.random() * 20 - 10) + 'px';
+                    heart.textContent = '❤️';
+                    document.getElementById('aquarium').appendChild(heart);
+                    setTimeout(() => heart.remove(), 1500);
+                }, i * 200);
+            }
+        }
+
+        function createZzz(x, y) {
+            const zzz = document.createElement('div');
+            zzz.className = 'zzz';
+            zzz.style.left = x + 'px';
+            zzz.style.top = y + 'px';
+            zzz.textContent = '💤';
+            document.getElementById('aquarium').appendChild(zzz);
+            setTimeout(() => zzz.remove(), 2000);
+        }
+
+        function createSparkle(x, y) {
+            const sparkles = ['✨', '⭐', '💫'];
+            for (let i = 0; i < 3; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = (x + Math.random() * 40 - 20) + 'px';
+                sparkle.style.top = (y + Math.random() * 40 - 20) + 'px';
+                sparkle.textContent = sparkles[i];
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 800);
+            }
+        }
+
+        // ===== NOTIFICATIONS =====
+        function showNotification(message) {
+            // Remove existing
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.style.transition = 'opacity 0.5s';
+                notif.style.opacity = '0';
+                setTimeout(() => notif.remove(), 500);
+            }, 2500);
+        }
+
+        // ===== DAY/NIGHT =====
+        function toggleDayNight() {
+            isNight = !isNight;
+            const aquarium = document.getElementById('aquarium');
+            const indicator = document.getElementById('dayNight');
+
+            if (isNight) {
+                aquarium.classList.add('night');
+                indicator.textContent = '🌙';
+            } else {
+                aquarium.classList.remove('night');
+                indicator.textContent = '☀️';
+            }
+        }
+
+        // ===== START =====
+        window.onload = init;
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            fishes.forEach(fish => {
+                fish.x = Math.min(fish.x, window.innerWidth - 60);
+                fish.y = Math.min(fish.y, window.innerHeight - 120);
+            });
+        });
+    </script>
+</body>
+</html>
