@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StudyRaptor - Live Code Editor</title>
+    <style>
+        body { 
+            margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #0b0f19; color: white; text-align: center; 
+            /* Dotted background effect */
+            background-image: radial-gradient(#ffffff22 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 50px; background: rgba(11, 15, 25, 0.9);
+            border-bottom: 1px solid #222;
+        }
+        .logo { 
+            font-size: 28px; font-weight: 800; 
+            background: linear-gradient(90deg, #4f93f6, #b14bf4); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+        .nav-links a { color: #ccc; text-decoration: none; margin: 0 15px; font-weight: 500; }
+        .hero { padding: 120px 20px; }
+        h1 { font-size: 55px; margin-bottom: 15px; }
+        p { color: #999; font-size: 20px; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        
+        .btn { 
+            background: #2563eb; color: white; padding: 16px 35px; 
+            text-decoration: none; border-radius: 30px; font-size: 18px; 
+            font-weight: bold; transition: 0.3s; 
+        }
+        .btn:hover { background: #1d4ed8; transform: scale(1.05); }
+        .btn-outline { background: transparent; border: 1px solid #444; margin-left: 10px; }
+        
+        .features { display: flex; justify-content: center; gap: 25px; padding: 50px 20px; flex-wrap: wrap; }
+        .card { 
+            background: #151a2a; padding: 30px; border-radius: 12px; 
+            width: 280px; text-align: left; border: 1px solid #2a2f42; 
+        }
+        .card h3 { color: #4f93f6; margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <div class="logo">StudyRaptor</div>
+        <div class="nav-links">
+            <a href="#">Features</a>
+            <a href="#">AI Tools</a>
+        </div>
+        <!-- Ye button direct tumhare live editor pe le jayega -->
+        <a href="/editor.html" class="btn" style="padding: 10px 25px; font-size: 15px;">Login / Code</a>
+    </div>
+
+    <div class="hero">
+        <h1>Learn Smarter with StudyRaptor</h1>
+        <p>An AI-powered study companion equipped with a Real-Time Multiplayer Code Editor. Learn and Code together.</p>
+        
+        <!-- Main Call To Action -->
+        <a href="/editor.html" class="btn">🚀 Start Coding Live</a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
+    </div>
+
+    <div class="features" id="features">
+        <div class="card">
+            <h3>⚡ Real-Time Sync</h3>
+            <p>Code together with your friends instantly without any delay.</p>
+        </div>
+        <div class="card">
+            <h3>💻 Live Preview</h3>
+            <p>Write HTML/CSS/JS and see the output magically update on the screen.</p>
+        </div>
+        <div class="card">
+            <h3>🔒 Private Rooms</h3>
+            <p>Create private sessions just by changing the URL name.</p>
+        </div>
+    </div>
+
+</body>
+</html>
